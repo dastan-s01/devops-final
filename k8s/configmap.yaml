@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: devops-config
+data:
+  PORT: "8080"
+  WORKER_INTERVAL_SEC: "30"
+  WORKER_MARK_DAYS: "7"

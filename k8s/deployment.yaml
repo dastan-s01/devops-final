@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: dastan-s01/devops-lab01:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: devops-secret
+                  key: DATABASE_URL
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: devops-config
+                  key: PORT
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: dastan-s01/devops-lab01:1.0
+          env:
+            - name: RUN_WORKER
+              value: "true"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: devops-secret
+                  key: DATABASE_URL
+            - name: WORKER_INTERVAL_SEC
+              valueFrom:
+                configMapKeyRef:
+                  name: devops-config
+                  key: WORKER_INTERVAL_SEC
+            - name: WORKER_MARK_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: devops-config
+                  key: WORKER_MARK_DAYS
