@@ -1,220 +1,64 @@
-# DevOps Final Project - Todo Application
+# DevOps Final Project — Todo App
 
-Простое веб-приложение для управления задачами (Todo), развернутое как multi-container система с использованием DevOps практик.
+Simple Todo REST API with Postgres, Docker Compose, GitHub Actions CI, and Kubernetes manifests.
 
-## Архитектура
+## Services
+- Backend API (Go)
+- PostgreSQL DB
+- Worker (background cleaner)
 
-Проект включает следующие сервисы:
-- **Backend API** - REST API сервис на Go
-- **Database** - PostgreSQL база данных
-- **Worker** - фоновый процесс для автоматической обработки задач
-
-## Требования
-
-- Docker и Docker Compose
-- Kubernetes (Minikube или k3s)
-- Go 1.25+ (для локальной разработки)
-
-## REST API Endpoints
-
-1. `GET /health` - Healthcheck endpoint
-2. `GET /todos` - Получить список всех задач
-3. `POST /todos` - Создать новую задачу
-   ```json
-   {
-     "title": "Название задачи"
-   }
-   ```
-4. `PATCH /todos/{id}/done` - Отметить задачу как выполненную
-
-## Запуск с Docker Compose
-
-1. Клонируйте репозиторий:
-   ```bash
-   git clone <repository-url>
-   cd devOps_final
-   ```
-
-2. Запустите все сервисы:
-   ```bash
-   docker-compose up --build
-   ```
-
-3. Приложение будет доступно по адресу:
-   - Backend API: http://localhost:8080
-   - PostgreSQL: localhost:5432
-
-4. Проверьте healthcheck:
-   ```bash
-   curl http://localhost:8080/health
-   ```
-
-5. Создайте задачу:
-   ```bash
-   curl -X POST http://localhost:8080/todos \
-     -H "Content-Type: application/json" \
-     -d '{"title": "Моя первая задача"}'
-   ```
-
-6. Получите список задач:
-   ```bash
-   curl http://localhost:8080/todos
-   ```
-
-## Запуск в Kubernetes
-
-### Предварительные требования
-
-1. Убедитесь, что у вас запущен Minikube или k3s:
-   ```bash
-   minikube start
-   # или
-   k3s --version
-   ```
-
-2. Убедитесь, что Docker image доступен в кластере. Если используете локальный образ:
-   ```bash
-   # Для Minikube
-   eval $(minikube docker-env)
-   docker build -t dastan-s01/devops-lab01:1.0 ./backend
-   ```
-
-### Развертывание
-
-1. Примените все манифесты Kubernetes:
-   ```bash
-   kubectl apply -f k8s/configmap.yaml
-   kubectl apply -f k8s/secret.yaml
-   kubectl apply -f k8s/postgres-pvc.yaml
-   kubectl apply -f k8s/postgres-deployment.yaml
-   kubectl apply -f k8s/deployment.yaml
-   kubectl apply -f k8s/service.yaml
-   ```
-
-2. Проверьте статус подов:
-   ```bash
-   kubectl get pods
-   kubectl get services
-   ```
-
-3. Получите доступ к сервису:
-   ```bash
-   # Для Minikube
-   minikube service backend-svc
-   
-   # Для Docker Desktop Kubernetes используйте port-forward:
-   kubectl port-forward service/backend-svc 8080:8080
-   # Затем в другом терминале:
-   curl http://localhost:8080/health
-   
-   # Или получите NodePort (для Minikube):
-   kubectl get service backend-svc
-   MINIKUBE_IP=$(minikube ip)
-   curl http://$MINIKUBE_IP:30007/health
-   ```
-
-4. Проверьте работу API:
-   ```bash
-   # Если используете port-forward:
-   curl http://localhost:8080/health
-   
-   # Если используете NodePort (Minikube):
-   curl http://$(minikube ip):30007/health
-   ```
-
-## Локальная разработка
-
-1. Установите зависимости:
-   ```bash
-   cd backend
-   go mod download
-   ```
-
-2. Запустите PostgreSQL локально (или используйте Docker):
-   ```bash
-   docker run -d --name postgres \
-     -e POSTGRES_USER=postgres \
-     -e POSTGRES_PASSWORD=postgres \
-     -e POSTGRES_DB=todos \
-     -p 5432:5432 postgres:15
-   ```
-
-3. Установите переменные окружения:
-   ```bash
-   export DATABASE_URL=postgres://postgres:postgres@localhost:5432/todos?sslmode=disable
-   export PORT=8080
-   ```
-
-4. Запустите приложение:
-   ```bash
-   cd backend
-   go run ./cmd
-   ```
-
-5. Запустите тесты:
-   ```bash
-   cd backend
-   go test ./... -v
-   ```
-
-## CI/CD
-
-Проект использует GitHub Actions для автоматизации CI/CD. Pipeline включает:
-- Проверку кода (checkout)
-- Установку зависимостей
-- Запуск unit тестов
-- Сборку Docker образа
-- Публикацию образа в Docker Hub (при push в main)
-
-Workflow файл: `.github/workflows/ci.yml`
-
-## Структура проекта
-
-```
-devOps_final/
-├── backend/
-│   ├── api/           # API handlers и бизнес-логика
-│   ├── cmd/           # Точка входа приложения
-│   ├── config/        # Конфигурация
-│   ├── models/        # Модели данных
-│   ├── Dockerfile     # Docker образ для backend
-│   └── go.mod         # Go зависимости
-├── k8s/               # Kubernetes манифесты
-│   ├── configmap.yaml
-│   ├── secret.yaml
-│   ├── deployment.yaml
-│   ├── service.yaml
-│   ├── postgres-deployment.yaml
-│   └── postgres-pvc.yaml
-├── docker-compose.yml # Docker Compose конфигурация
-└── README.md          # Этот файл
+## Quick Start (Docker Compose)
+```bash
+git clone <repo>
+cd devOps_final
+docker-compose up --build -d
+curl http://localhost:8080/health
+curl -X POST http://localhost:8080/todos -H "Content-Type: application/json" -d '{"title":"Test task"}'
+curl http://localhost:8080/todos
 ```
 
-## Переменные окружения
+## Kubernetes (NodePort + port-forward)
+```bash
+kubectl apply -f k8s/
+kubectl wait --for=condition=ready pod -l app=backend --timeout=60s
 
-- `DATABASE_URL` - строка подключения к PostgreSQL
-- `PORT` - порт для HTTP сервера (по умолчанию 8080)
-- `RUN_WORKER` - установите в "true" для запуска worker процесса
-- `WORKER_INTERVAL_SEC` - интервал работы worker в секундах (по умолчанию 30)
-- `WORKER_MARK_DAYS` - количество дней для автоматического завершения задач (по умолчанию 7)
+# if 8080 busy locally, use 8081
+kubectl port-forward service/backend-svc 8081:8080 &
+curl http://localhost:8081/health
+pkill -f "kubectl port-forward"
+```
 
-## Тестирование
+## REST API
+- `GET /health` — healthcheck
+- `GET /todos` — list todos
+- `POST /todos` — create todo `{ "title": "Task" }`
+- `PATCH /todos/{id}/done` — mark done
 
-Проект включает 5 unit тестов:
-- `TestHealth` - проверка healthcheck endpoint
-- `TestTodosEmptyList` - проверка обработки невалидного JSON
-- `TestTodoCreateBadBody` - проверка создания задачи с пустым телом
-- `TestTodosMethodNotAllowed` - проверка обработки неразрешенных методов
-- `TestTodoActionNotFound` - проверка обработки несуществующих путей
+## Env Vars
+- `DATABASE_URL` (defaults to Postgres from compose)
+- `PORT` (default 8080)
+- `RUN_WORKER` (true to run worker)
+- `WORKER_INTERVAL_SEC` (default 30)
+- `WORKER_MARK_DAYS` (default 7)
 
-Запуск тестов:
+## Tests
 ```bash
 cd backend
 go test ./... -v
 ```
 
-## Лицензия
+## CI/CD
+GitHub Actions: checkout → setup Go → wait Postgres → tests → docker build → (optional push on main). See `.github/workflows/ci.yml`.
 
-Этот проект создан в рамках учебного задания по DevOps.
+## Project Layout
+```
+backend/          # Go code (api, cmd, config, models), Dockerfile
+k8s/              # Deployments, services, configmap, secret, PVC
+docker-compose.yml
+README.md
+```
 
-# Kubernetes improvements
+## Notes
+- Backend replicas in K8s: 2
+- NodePort exposed in K8s; use port-forward locally
+- DB volume in compose; PVC in K8s
