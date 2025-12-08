@@ -50,7 +50,7 @@ jobs:
         with:
           context: ./backend
           push: false
-          tags: user/devops-backend:ci-${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-backend:ci-${{ github.sha }}
 
       - name: Login to DockerHub
         if: startsWith(github.ref, 'refs/heads/main')
@@ -60,7 +60,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push image to DockerHub
-        if: startsWith(github.ref, 'refs/heads/main') && env.DOCKERHUB_USERNAME != ''
+        if: startsWith(github.ref, 'refs/heads/main') && secrets.DOCKERHUB_USERNAME != ''
         uses: docker/build-push-action@v5
         with:
           context: ./backend
