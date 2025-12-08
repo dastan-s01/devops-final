@@ -60,7 +60,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push image to DockerHub
-        if: startsWith(github.ref, 'refs/heads/main') && secrets.DOCKERHUB_USERNAME != ''
+        if: startsWith(github.ref, 'refs/heads/main')
         uses: docker/build-push-action@v5
         with:
           context: ./backend
