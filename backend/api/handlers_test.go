@@ -54,9 +54,9 @@ func TestTodoCreateBadBody(t *testing.T) {
 	req := httptest.NewRequest("POST", "/todos", b)
 	w := httptest.NewRecorder()
 	srv.todosHandler(w, req)
-	// since store.CreateTodo will panic due to nil DB, we expect 500; but for unit test we accept non-200
-	if w.Code == 0 {
-		t.Fatalf("no response")
+	// Empty title should return 400 Bad Request
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 got %d", w.Code)
 	}
 }
 
