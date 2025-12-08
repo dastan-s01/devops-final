@@ -44,6 +44,10 @@ func (s *Server) todosHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "bad body", http.StatusBadRequest)
 			return
 		}
+		if body.Title == "" {
+			http.Error(w, "title is required", http.StatusBadRequest)
+			return
+		}
 		id, err := s.store.CreateTodo(body.Title)
 		if err != nil {
 			http.Error(w, "cannot create", http.StatusInternalServerError)

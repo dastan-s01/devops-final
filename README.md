@@ -217,3 +217,4 @@ go test ./... -v
 
 Этот проект создан в рамках учебного задания по DevOps.
 
+# Kubernetes improvements
