@@ -12,7 +12,6 @@ type Config struct {
 func LoadConfig() Config {
 	db := os.Getenv("DATABASE_URL")
 	if db == "" {
-		// default for local docker-compose
 		db = "postgres://postgres:postgres@db:5432/todos?sslmode=disable"
 	}
 	port := os.Getenv("PORT")
